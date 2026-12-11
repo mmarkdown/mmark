@@ -1,4 +1,4 @@
 package main
 
 // Version of mmark.
-var Version = "2.2.49"
+var Version = "2.2.50"
