@@ -4,4 +4,4 @@
 
 ## What version of mmark are you using?
 
-## What is the *most* minimal markdown snippets that shows the problem?
+## What is the _most_ minimal markdown snippets that shows the problem?
