@@ -42,7 +42,7 @@ func (r *Renderer) authors(w io.Writer, _ *mast.Authors, entering bool) {
 		for i, a := range author {
 			names[i] = a.Fullname
 		}
-		text += strings.Join(names[:len(names)-2], ", ")
+		text += strings.Join(names[:len(names)-1], ", ")
 		text += " " + r.opts.Language.And() + " " + names[len(names)-1]
 	}
 	text += "."
