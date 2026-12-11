@@ -106,7 +106,7 @@ func (r *Renderer) text(w io.Writer, text *ast.Text) {
 	}
 
 	if heading, parentIsHeading := text.Parent.(*ast.Heading); parentIsHeading {
-		if heading.IsSpecial && IsAbstract(heading.Literal) {
+		if heading.IsSpecial && IsAbstract(heading) {
 			// No <name> when abstract, should not output anything
 			// This works because abstract does not contain any markdown, i.e. <em>Abstract</em> would still output the emphesis.
 			return
@@ -190,7 +190,6 @@ func (r *Renderer) headingEnter(w io.Writer, heading *ast.Heading) {
 	tag := "<section"
 
 	mast.AttributeInit(heading)
-	// In XML2 output we can't have an anchor attribute on a note.
 	if !heading.IsSpecial {
 		if mast.Attribute(heading, "id") == nil && heading.HeadingID != "" {
 			id := r.ensureUniqueHeadingID(heading.HeadingID)
@@ -200,7 +199,7 @@ func (r *Renderer) headingEnter(w io.Writer, heading *ast.Heading) {
 
 	if heading.IsSpecial {
 		tag = "<note"
-		if IsAbstract(heading.Literal) {
+		if IsAbstract(heading) {
 			tag = "<abstract"
 		}
 	}
@@ -208,14 +207,14 @@ func (r *Renderer) headingEnter(w io.Writer, heading *ast.Heading) {
 	r.cr(w)
 	r.outTag(w, tag, html.BlockAttrs(heading))
 
-	if heading.IsSpecial && IsAbstract(heading.Literal) {
+	if heading.IsSpecial && IsAbstract(heading) {
 		return
 	}
 	r.outs(w, "<name>")
 }
 
 func (r *Renderer) headingExit(w io.Writer, heading *ast.Heading) {
-	if heading.IsSpecial && IsAbstract(heading.Literal) {
+	if heading.IsSpecial && IsAbstract(heading) {
 		r.cr(w)
 		return
 	}
@@ -759,8 +758,7 @@ func (r *Renderer) captionFigure(w io.Writer, captionFigure *ast.CaptionFigure, 
 			ast.WalkFunc(caption, func(node ast.Node, entering bool) ast.WalkStatus {
 				return r.RenderNode(w, node, entering)
 			})
-
-			ast.RemoveFromTree(caption)
+			caption.SetChildren(nil)
 			break
 		}
 	}
@@ -801,8 +799,7 @@ func (r *Renderer) table(w io.Writer, tab *ast.Table, entering bool) {
 			ast.WalkFunc(caption, func(node ast.Node, entering bool) ast.WalkStatus {
 				return r.RenderNode(w, node, entering)
 			})
-
-			ast.RemoveFromTree(caption)
+			caption.SetChildren(nil)
 			break
 		}
 	}
@@ -849,8 +846,7 @@ func (r *Renderer) blockQuote(w io.Writer, block *ast.BlockQuote, entering bool)
 				})
 			}
 			r.outs(w, `"`) // closes quotedFrom
-
-			ast.RemoveFromTree(caption)
+			caption.SetChildren(nil)
 			break
 		}
 	}
@@ -925,11 +921,7 @@ func (r *Renderer) RenderNode(w io.Writer, node ast.Node, entering bool) ast.Wal
 	case *ast.CodeBlock:
 		r.codeBlock(w, node)
 	case *ast.Caption:
-		// We do some funky node re-ordering for the caption so it is rendered in the correct
-		// spot. For some reason -- even when we call ast.RemoveFromTree -- we still end up
-		// here, rendering a caption. I have no idea (yet) why this is. The only good thing is
-		// that in these cases there are no children of the caption. So we check that and refuse
-		// to render anything.
+		// Any caption we have already rendered is set to nil children.
 		if len(node.GetChildren()) > 0 {
 			r.outOneOf(w, entering, "<name>", "</name>")
 		}

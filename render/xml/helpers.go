@@ -71,7 +71,7 @@ func (r *Renderer) sectionClose(w io.Writer, new *ast.Heading) {
 
 	if r.section.IsSpecial {
 		tag := "</note>"
-		if IsAbstract(r.section.Literal) {
+		if IsAbstract(r.section) {
 			tag = "</abstract>"
 		}
 		r.outs(w, tag)
@@ -117,9 +117,10 @@ func (r *Renderer) ensureUniqueHeadingID(id string) string {
 	return id
 }
 
-// IsAbstract returns if word is equal to abstract.
-func IsAbstract(word []byte) bool {
-	return strings.EqualFold(string(word), "abstract")
+// IsAbstract returns if the headings is an abstract.
+func IsAbstract(heading *ast.Heading) bool {
+	// Hack, as this (=HeadingID) now seems to have the thing we care about.
+	return strings.EqualFold(string(heading.HeadingID), "abstract")
 }
 
 // EscapeHTMLString escapes the string s.
