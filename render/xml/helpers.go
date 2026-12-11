@@ -119,6 +119,7 @@ func (r *Renderer) ensureUniqueHeadingID(id string) string {
 
 // IsAbstract returns if the headings is an abstract.
 func IsAbstract(heading *ast.Heading) bool {
+	// Hack, as this (=HeadingID) now seems to have the thing we care about.
 	return strings.EqualFold(string(heading.HeadingID), "abstract")
 }
 

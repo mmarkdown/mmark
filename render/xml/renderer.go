@@ -199,7 +199,7 @@ func (r *Renderer) headingEnter(w io.Writer, heading *ast.Heading) {
 
 	if heading.IsSpecial {
 		tag = "<note"
-		if IsAbstract(heading) { // Hack, as this now seems to have the thing we care about.
+		if IsAbstract(heading) {
 			tag = "<abstract"
 		}
 	}
