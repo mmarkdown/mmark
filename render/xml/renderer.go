@@ -265,11 +265,11 @@ func (r *Renderer) citation(w io.Writer, node *ast.Citation, entering bool) {
 		// Detect and parse RFC@STD14, make 'c' contain the first dest and then add a second xref that we
 		// prepare with the (translated) word of 'of' 'RFC xxxx' <xref ...>
 		if n := bytes.Index(c, []byte("@")); n > 0 && len(c[n+1:]) > 2 {
-			stdattr = []string{fmt.Sprintf(`target="%s"`, c[n+1:])}
+			stdattr = []string{fmt.Sprintf(`target="%s"`, EscapeHTMLString(string(c[n+1:])))}
 			c = c[:n]
 		}
 
-		attr := []string{fmt.Sprintf(`target="%s"`, c)}
+		attr := []string{fmt.Sprintf(`target="%s"`, EscapeHTMLString(string(c)))}
 
 		// Attempt to parse the suffix.
 		if len(node.Suffix) > i {
@@ -282,21 +282,21 @@ func (r *Renderer) citation(w io.Writer, node *ast.Citation, entering bool) {
 				case bytes.HasPrefix(suf, []byte(section)):
 					num := suf[len(section):]
 					attr = append(attr, `sectionFormat="of"`)
-					attr = append(attr, `section="`+string(num)+`"`)
+					attr = append(attr, `section="`+EscapeHTMLString(string(num))+`"`)
 
 				case bytes.HasPrefix(suf, []byte(seesection)):
 					num := suf[len(seesection):]
 					attr = append(attr, `sectionFormat="comma"`)
-					attr = append(attr, `section="`+string(num)+`"`)
+					attr = append(attr, `section="`+EscapeHTMLString(string(num))+`"`)
 
 				case bytes.HasPrefix(suf, []byte(seepsection)):
 					num := suf[len(seepsection):]
 					attr = append(attr, `sectionFormat="parens"`)
-					attr = append(attr, `section="`+string(num)+`"`)
+					attr = append(attr, `section="`+EscapeHTMLString(string(num))+`"`)
 
 				default:
 					attr = append(attr, `sectionFormat="bare"`)
-					attr = append(attr, `section="`+string(suf)+`"`)
+					attr = append(attr, `section="`+EscapeHTMLString(string(suf))+`"`)
 				}
 			}
 		}
@@ -667,7 +667,7 @@ func (r *Renderer) imageEnter(w io.Writer, image *ast.Image) {
 			log.Printf("Image extension of %q will likely create errors in XML2RFC", ext)
 		}
 		r.outs(w, ` type="`)
-		r.outs(w, ext[1:])
+		html.EscapeHTML(w, []byte(ext[1:]))
 		r.outs(w, `"`)
 	}
 
