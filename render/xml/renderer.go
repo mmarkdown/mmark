@@ -100,8 +100,7 @@ func (r *Renderer) text(w io.Writer, text *ast.Text) {
 		return
 	}
 	if _, parentIsLink := text.Parent.(*ast.Link); parentIsLink {
-		//html.EscLink(w, text.Literal)
-		r.out(w, text.Literal)
+		html.EscapeHTML(w, text.Literal)
 		return
 	}
 
