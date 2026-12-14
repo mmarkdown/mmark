@@ -572,6 +572,17 @@ func (r *Renderer) text(w io.Writer, node *ast.Text, entering bool) {
 		}
 	}
 
+	// A backslash starts a roff escape, so it must be written as \e.
+	text = bytes.Replace(text, []byte("\\"), []byte("\\e"), -1)
+
+	// A period or an apostrophe at the start of a line starts a roff request. This
+	// happens at the start of a block and after each newline in the text.
+	text = bytes.Replace(text, []byte("\n."), []byte("\n\\&."), -1)
+	text = bytes.Replace(text, []byte("\n'"), []byte("\n\\&'"), -1)
+	if len(text) > 0 && (text[0] == '.' || text[0] == '\'') && ast.GetPrevNode(node) == nil {
+		text = append([]byte("\\&"), text...)
+	}
+
 	// A hyphen must be escaped otherwise it will be an em/en-dash.
 	text = bytes.Replace(text, []byte("-"), []byte("\\-"), -1)
 
