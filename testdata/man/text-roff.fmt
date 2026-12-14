@@ -1,0 +1,14 @@
+.PP
+first line
+\&.B not bold
+\&'not a comment
+
+.PP
+\&.TH not a request
+
+.PP
+path C:\edir and \efBnot bold
+
+.PP
+A \fBbold\fP. sentence.
+
