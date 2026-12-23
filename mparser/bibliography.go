@@ -40,26 +40,13 @@ func CitationToBibliography(doc ast.Node) (normative ast.Node, informative ast.N
 						continue Destination
 					}
 				}
-				if _, ok := seen[string(bytes.ToLower(d))]; ok {
-					continue Destination
-				}
 				// if the anchor contains another '@' this is a reference to a specific RFC in a STD
 				// or BCP. If so we need to a 2 bib items.
 				if n := bytes.Index(d, []byte("@")); n > 0 && len(d[n+1:]) > 2 {
-					second := d[n+1:]
-					ref2 := &mast.BibliographyItem{}
-					ref2.Anchor = second
-					ref2.Type = c.Type[i]
-					seen[string(second)] = ref2
-
+					addCitation(seen, d[n+1:], c.Type[i])
 					d = d[:n]
 				}
-
-				ref := &mast.BibliographyItem{}
-				ref.Anchor = d
-				ref.Type = c.Type[i]
-
-				seen[string(d)] = ref
+				addCitation(seen, d, c.Type[i])
 			}
 		case *mast.ReferenceBlock:
 			anchor := anchorFromReference(c.Literal)
@@ -77,7 +64,9 @@ func CitationToBibliography(doc ast.Node) (normative ast.Node, informative ast.N
 		keys[i] = k
 		i++
 	}
-	sort.Strings(keys)
+	sort.Slice(keys, func(i, j int) bool {
+		return bytes.Compare(seen[keys[i]].Anchor, seen[keys[j]].Anchor) < 0
+	})
 
 	for _, k := range keys {
 		r := seen[k]
@@ -109,6 +98,16 @@ func CitationToBibliography(doc ast.Node) (normative ast.Node, informative ast.N
 		}
 	}
 	return normative, informative
+}
+
+// addCitation adds a bibliography item for anchor to seen. If there is one already it is kept, because the
+// first citation determines the type.
+func addCitation(seen map[string]*mast.BibliographyItem, anchor []byte, t ast.CitationTypes) {
+	key := string(bytes.ToLower(anchor))
+	if _, ok := seen[key]; ok {
+		return
+	}
+	seen[key] = &mast.BibliographyItem{Anchor: anchor, Type: t}
 }
 
 // NodeBackMatter is the place where we should inject the bibliography
