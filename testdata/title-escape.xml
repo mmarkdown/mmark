@@ -1,0 +1,20 @@
+<rfc version="3" ipr="trust200902" docName="draft-title-escape-00" submissionType="IETF" category="info" xml:lang="en" xmlns:xi="http://www.w3.org/2001/XInclude" indexInclude="true">
+
+<front>
+<title abbrev="R&amp;D">R&amp;D for &lt;example&gt; elements</title><seriesInfo value="draft-title-escape-00" stream="IETF" status="informational" name="Internet-Draft"></seriesInfo>
+<author initials="A." surname="Author" fullname="A. Author"><organization>Research &amp; Development</organization><address><postal><street></street>
+</postal></address></author><date year="2020" month="February" day="3"></date>
+<area>Internet</area>
+<workgroup>Network Working Group</workgroup>
+
+</front>
+
+<middle>
+
+<section anchor="introduction"><name>Introduction</name>
+<t>Text.</t>
+</section>
+
+</middle>
+
+</rfc>

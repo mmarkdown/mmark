@@ -80,7 +80,7 @@ func (r *Renderer) titleBlock(w io.Writer, t *mast.Title) {
 
 	attrs = Attributes([]string{"abbrev"}, []string{d.Abbrev})
 	r.outTag(w, "<title", attrs)
-	r.outs(w, d.Title)
+	html.EscapeHTML(w, []byte(d.Title))
 	r.outs(w, "</title>")
 
 	r.titleSeriesInfo(w, d.SeriesInfo)
