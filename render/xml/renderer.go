@@ -832,23 +832,52 @@ func (r *Renderer) blockQuote(w io.Writer, block *ast.BlockQuote, entering bool)
 	}
 	for _, child := range captionFigure.GetChildren() {
 		if caption, ok := child.(*ast.Caption); ok {
-			// So we can't render this as-is, because we're putting is in a attribute
-			// so we should loose the tags. Hence we render each child separate. This may
-			// still create tags, which is wrong, but up to the user.
-
-			if len(caption.GetChildren()) > 0 {
+			// The caption ends up in attributes, these can't contain tags. So take only the text, and
+			// put the target of the (first) link in cite.
+			text, link := captionText(caption)
+			if len(text) > 0 {
 				r.outs(w, ` quotedFrom="`)
+				html.EscapeHTML(w, text)
+				r.outs(w, `"`)
 			}
-			for _, child1 := range caption.GetChildren() {
-				ast.WalkFunc(child1, func(node ast.Node, entering bool) ast.WalkStatus {
-					return r.RenderNode(w, node, entering)
-				})
+			if len(link) > 0 && mast.Attribute(block, "cite") == nil {
+				r.outs(w, ` cite="`)
+				html.EscapeHTML(w, link)
+				r.outs(w, `"`)
 			}
-			r.outs(w, `"`) // closes quotedFrom
 			caption.SetChildren(nil)
 			break
 		}
 	}
+}
+
+// captionText returns the text of caption without any markup, and the destination of its first link, if any.
+func captionText(caption *ast.Caption) (text, link []byte) {
+	ast.WalkFunc(caption, func(node ast.Node, entering bool) ast.WalkStatus {
+		if !entering {
+			return ast.GoToNext
+		}
+		switch node := node.(type) {
+		case *ast.Link:
+			if link == nil {
+				link = node.Destination
+			}
+		case *ast.Citation:
+			text = append(text, bytes.Join(node.Destination, []byte(", "))...)
+		case *ast.CrossReference:
+			text = append(text, node.Destination...)
+		case *ast.HTMLSpan, *ast.Index:
+			// nothing to show
+		case *ast.Hardbreak, *ast.Softbreak, *ast.NonBlockingSpace:
+			text = append(text, ' ')
+		default:
+			if leaf := node.AsLeaf(); leaf != nil {
+				text = append(text, leaf.Literal...)
+			}
+		}
+		return ast.GoToNext
+	})
+	return bytes.TrimSpace(text), link
 }
 
 // RenderNode renders a markdown node to XML.
