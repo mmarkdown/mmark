@@ -58,7 +58,7 @@ type Renderer struct {
 	opts RendererOptions
 
 	documentMatter ast.DocumentMatters // keep track of front/main/back matter
-	section        *ast.Heading        // current open section
+	sections       []*ast.Heading      // open sections, outermost first
 	title          *mast.Title         // did we output a title block, nil if not
 	filter         mast.FilterFunc     // filter for attributes
 	contacts       bool                // we are outputing a special "para" with only <contact>s
@@ -230,6 +230,7 @@ func (r *Renderer) heading(w io.Writer, node *ast.Heading, entering bool) {
 	r.sectionClose(w, node)
 
 	r.headingEnter(w, node)
+	r.sections = append(r.sections, node)
 }
 
 func (r *Renderer) citation(w io.Writer, node *ast.Citation, entering bool) {
@@ -805,7 +806,7 @@ func (r *Renderer) table(w io.Writer, tab *ast.Table, entering bool) {
 }
 
 func (r *Renderer) blockQuote(w io.Writer, block *ast.BlockQuote, entering bool) {
-	if r.section != nil && r.section.IsSpecial {
+	if n := len(r.sections); n > 0 && r.sections[n-1].IsSpecial {
 		// XML2RFC doesn't like blocklevel elements in special section, this should be done in other
 		// places, but I'm using this in learning go and I want that to translate cleanly to txt with xml2rfc.
 		return
