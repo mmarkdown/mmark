@@ -60,41 +60,24 @@ func (r *Renderer) outTagContent(w io.Writer, name string, content string) {
 	io.WriteString(w, "</"+name[1:]+">\n")
 }
 
-func (r *Renderer) sectionClose(w io.Writer, new *ast.Heading) {
-	defer func() {
-		r.section = new
-	}()
-
-	if r.section == nil {
-		return
-	}
-
-	if r.section.IsSpecial {
-		tag := "</note>"
-		if IsAbstract(r.section) {
-			tag = "</abstract>"
+func (r *Renderer) sectionClose(w io.Writer, next *ast.Heading) {
+	// Heading levels can be skipped, so only close sections we actually opened.
+	for len(r.sections) > 0 {
+		i := len(r.sections) - 1
+		heading := r.sections[i]
+		tag := "</section>"
+		if heading.IsSpecial {
+			tag = "</note>"
+			if IsAbstract(heading) {
+				tag = "</abstract>"
+			}
+		} else if next != nil && !next.IsSpecial && heading.Level < next.Level {
+			break
 		}
 		r.outs(w, tag)
 		r.cr(w)
-		return
-	}
-
-	// TODO(miek): Probably better to actually count the number of OPEN sections instead of the level of them.
-	tag := "</section>"
-	curLevel := r.section.Level
-	newLevel := 1 // close them all
-	if new != nil {
-		newLevel = new.Level
-	}
-
-	// subheading in a heading
-	if newLevel > curLevel {
-		return
-	}
-
-	for i := newLevel; i <= curLevel; i++ {
-		r.outs(w, tag)
-		r.cr(w)
+		r.sections[i] = nil
+		r.sections = r.sections[:i]
 	}
 }
 
