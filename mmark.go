@@ -150,7 +150,7 @@ func main() {
 				Comments:       [][]byte{[]byte("//"), []byte("#")}, // TODO(miek): make this an option.
 				RenderNodeHook: mhtmlOpts.RenderHook,
 				Flags:          html.CommonFlags | html.FootnoteNoHRTag | html.FootnoteReturnLinks,
-				Generator:      `  <meta name="GENERATOR" content="github.com/mmarkdown/mmark Mmark Markdown Processor - mmark.miek.nl`,
+				Generator:      `  <meta name="GENERATOR" content="github.com/mmarkdown/mmark Mmark Markdown Processor - mmark.miek.nl">`,
 			}
 			if !*flagFragment {
 				opts.Flags |= html.CompletePage
